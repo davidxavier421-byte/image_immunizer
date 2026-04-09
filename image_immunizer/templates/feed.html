@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+{% block title %}Feed — Image Immunizer{% endblock %}
+
+{% block extra_css %}
+<style>
+  .feed-wrapper { padding-top: calc(var(--navbar-h) + 28px); padding-bottom: 48px; }
+  .post-card {
+    background: #fff; border: 1px solid var(--border);
+    border-radius: 18px; overflow: hidden;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,.05);
+    transition: box-shadow .2s;
+  }
+  .post-card:hover { box-shadow: 0 6px 24px rgba(37,99,235,.1); }
+  .post-header { padding: 1rem 1.25rem; display:flex; align-items:center; gap:.75rem; }
+  .avatar {
+    width:40px; height:40px; border-radius:50%;
+    background:linear-gradient(135deg,var(--primary),var(--accent));
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-weight:700; font-size:.95rem; flex-shrink:0;
+  }
+  .post-image { width:100%; max-height:420px; object-fit:cover; display:block; }
+  .post-footer { padding: 1rem 1.25rem; }
+  .empty-feed {
+    text-align:center; padding:4rem 2rem; background:#fff;
+    border-radius:18px; border:2px dashed var(--border);
+  }
+  .sidebar-card {
+    background:#fff; border-radius:16px;
+    border:1px solid var(--border);
+    padding:1.25rem; margin-bottom:1rem;
+  }
+  .sidebar-card h6 {
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700; font-size:.9rem; color:var(--muted);
+    text-transform:uppercase; letter-spacing:.05em; margin-bottom:.9rem;
+  }
+  .stat-row {
+    display:flex; justify-content:space-between;
+    font-size:.88rem; padding:.3rem 0;
+    border-bottom:1px solid #f1f5f9;
+  }
+  .stat-row:last-child { border:none; }
+  .stat-row span:first-child { color:var(--muted); }
+  .stat-row span:last-child  { font-weight:600; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container feed-wrapper">
+  <div class="row">
+
+    <!-- Posts -->
+    <div class="col-lg-7 col-xl-6 offset-xl-1">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 style="font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0;">
+          📸 Feed
+        </h4>
+        <a href="{{ url_for('upload') }}" class="btn btn-primary btn-sm px-3">
+          <i class="bi bi-plus-lg me-1"></i>New Post
+        </a>
+      </div>
+
+      {% if posts %}
+        {% for post in posts %}
+        <div class="post-card">
+
+          <!-- Header -->
+          <div class="post-header">
+            <div class="avatar">{{ post.author.username[0].upper() }}</div>
+            <div class="flex-grow-1">
+              <div style="font-weight:600;font-size:.95rem;">
+                <a href="{{ url_for('profile', user_id=post.author.id) }}"
+                   style="color:var(--text);text-decoration:none;">
+                  {{ post.author.username }}
+                </a>
+              </div>
+              <div style="font-size:.78rem;color:var(--muted);">
+                {{ post.timestamp.strftime('%d %b %Y · %I:%M %p') }}
+              </div>
+            </div>
+            <!-- Badge — tampered only shown to post owner -->
+            {% if post.is_tampered and post.author.id == current_user.id %}
+              <span class="badge-tampered">
+                <i class="bi bi-exclamation-triangle me-1"></i>Tampered
+              </span>
+            {% elif post.is_vaccinated %}
+              <span class="badge-vaccinated">
+                <i class="bi bi-shield-check me-1"></i>Vaccinated
+              </span>
+            {% else %}
+              <span class="badge-safe">
+                <i class="bi bi-image me-1"></i>Unvaccinated
+              </span>
+            {% endif %}
+          </div>
+
+          <!-- Image -->
+          {% if post.vaccinated_image %}
+            <img src="{{ url_for('static', filename='uploads/'+post.vaccinated_image) }}"
+                 class="post-image" alt="post"
+                 onerror="this.src='https://via.placeholder.com/600x400?text=No+Image'"/>
+          {% elif post.original_image %}
+            <img src="{{ url_for('static', filename='uploads/'+post.original_image) }}"
+                 class="post-image" alt="post"
+                 onerror="this.src='https://via.placeholder.com/600x400?text=No+Image'"/>
+          {% endif %}
+
+          <!-- Footer -->
+          <div class="post-footer">
+            {% if post.caption %}
+              <p style="font-size:.92rem;margin-bottom:.6rem;">{{ post.caption }}</p>
+            {% endif %}
+
+            <!-- PSNR info -->
+            {% if post.psnr_value %}
+            <div style="font-size:.82rem;color:var(--muted);margin-bottom:.6rem;">
+              <i class="bi bi-bar-chart me-1"></i>
+              PSNR: <strong>{{ "%.2f"|format(post.psnr_value) }} dB</strong>
+              &nbsp;·&nbsp;
+              {% if post.psnr_value > 35 %}
+                <span style="color:#10b981;">✅ Vaccine invisible</span>
+              {% else %}
+                <span style="color:#f59e0b;">⚠️ Slight difference</span>
+              {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Tamper info — only for post owner -->
+            {% if post.is_tampered and post.author.id == current_user.id %}
+            <div style="background:#fff5f5;border-radius:10px;padding:.7rem 1rem;
+                        border:1px solid #fee2e2;font-size:.85rem;margin-bottom:.75rem;">
+              <div style="color:#991b1b;font-weight:600;margin-bottom:.3rem;">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                Tampering Detected on Your Image!
+              </div>
+              <div style="color:#7f1d1d;">
+                Attack: <strong>{{ post.attack_type|title }}</strong>
+                &nbsp;·&nbsp;
+                Area: <strong>{{ post.tamper_percent }}%</strong>
+                {% if post.recovery_quality %}
+                  &nbsp;·&nbsp;
+                  Recovery: <strong>{{ "%.1f"|format(post.recovery_quality) }} dB</strong>
+                {% endif %}
+              </div>
+            </div>
+            {% endif %}
+
+            <!-- Action buttons -->
+            <div class="d-flex gap-2 flex-wrap align-items-center">
+
+              <!-- Simulate attack — only for OTHER users on vaccinated posts -->
+              {% if post.author.id != current_user.id and post.is_vaccinated %}
+              <a href="{{ url_for('simulate_attack', post_id=post.id) }}"
+                 class="btn btn-sm btn-outline-danger">
+                <i class="bi bi-bug me-1"></i>Simulate Attack
+              </a>
+              {% endif %}
+
+              <!-- View recovery — only for post owner -->
+              {% if post.is_tampered and post.recovered_image
+                   and post.author.id == current_user.id %}
+              <a href="{{ url_for('recover', post_id=post.id) }}"
+                 class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>View Recovery
+              </a>
+              {% endif %}
+
+              <!-- Delete — only for post owner -->
+              {% if post.author.id == current_user.id %}
+              <form method="POST" action="/delete_post/{{ post.id }}"
+                    style="margin:0 0 0 auto;"
+                    onsubmit="return confirm('Delete this post?');">
+                <button type="submit" class="btn btn-sm btn-outline-danger">
+                  <i class="bi bi-trash me-1"></i>Delete
+                </button>
+              </form>
+              {% endif %}
+
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+
+      {% else %}
+      <div class="empty-feed">
+        <i class="bi bi-images" style="font-size:3.5rem;color:var(--border);"></i>
+        <h5 style="font-family:'Space Grotesk',sans-serif;font-weight:700;
+                   margin:1rem 0 .5rem;">No posts yet</h5>
+        <p style="color:var(--muted);font-size:.9rem;max-width:300px;margin:auto;">
+          Be the first to post a vaccinated image!
+        </p>
+        <a href="{{ url_for('upload') }}" class="btn btn-primary mt-3">
+          <i class="bi bi-upload me-2"></i>Upload First Image
+        </a>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4 col-xl-3 d-none d-lg-block">
+
+      <div class="sidebar-card">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div style="width:48px;height:48px;border-radius:50%;
+                      background:linear-gradient(135deg,var(--primary),var(--accent));
+                      display:flex;align-items:center;justify-content:center;
+                      color:#fff;font-weight:700;font-size:1.1rem;">
+            {{ current_user.username[0].upper() }}
+          </div>
+          <div>
+            <div style="font-weight:700;font-family:'Space Grotesk',sans-serif;">
+              {{ current_user.username }}
+            </div>
+            <div style="font-size:.8rem;color:var(--muted);">
+              {{ current_user.email }}
+            </div>
+          </div>
+        </div>
+        <a href="{{ url_for('profile', user_id=current_user.id) }}"
+           class="btn btn-outline-primary btn-sm w-100">
+          View My Profile
+        </a>
+      </div>
+
+      <div class="sidebar-card">
+        <h6><i class="bi bi-bar-chart me-1"></i>System Stats</h6>
+        <div class="stat-row">
+          <span>Total Posts</span>
+          <span>{{ posts|length }}</span>
+        </div>
+        <div class="stat-row">
+          <span>Vaccinated</span>
+          <span style="color:#10b981;">
+            {{ posts|selectattr('is_vaccinated','equalto',true)|list|length }}
+          </span>
+        </div>
+        <div class="stat-row">
+          <span>Tampered</span>
+          <span style="color:#ef4444;">
+            {{ posts|selectattr('is_tampered','equalto',true)|list|length }}
+          </span>
+        </div>
+        <div class="stat-row">
+          <span>Recovered</span>
+          <span style="color:#2563eb;">
+            {{ posts|selectattr('recovered_image')|list|length }}
+          </span>
+        </div>
+      </div>
+
+      <div class="sidebar-card">
+        <h6><i class="bi bi-info-circle me-1"></i>Image Status</h6>
+        <div class="d-flex flex-column gap-2" style="font-size:.85rem;">
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge-vaccinated">Vaccinated</span>
+            <span style="color:var(--muted);">Image is protected</span>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge-tampered">Tampered</span>
+            <span style="color:var(--muted);">Manipulation detected</span>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge-safe">Unvaccinated</span>
+            <span style="color:var(--muted);">No protection applied</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

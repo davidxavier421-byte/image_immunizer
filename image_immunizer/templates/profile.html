@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ user.username }}'s Profile — Image Immunizer{% endblock %}
+{% block extra_css %}
+<style>
+  .profile-wrapper { padding-top: calc(var(--navbar-h) + 28px); padding-bottom: 48px; }
+  .profile-banner { height:140px; background:linear-gradient(135deg,var(--primary),var(--accent)); border-radius:18px 18px 0 0; }
+  .profile-info-card { background:#fff; border:1px solid var(--border); border-radius:0 0 18px 18px; padding:0 1.5rem 1.5rem; margin-bottom:1.5rem; }
+  .profile-avatar { width:84px; height:84px; border-radius:50%; background:linear-gradient(135deg,var(--primary),var(--accent)); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:2rem; border:4px solid #fff; margin-top:-42px; }
+  .post-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.75rem; }
+  .grid-img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:10px; border:1px solid var(--border); cursor:pointer; transition:transform .2s; }
+  .grid-img:hover { transform:scale(1.04); }
+  .stat-pill { background:#f1f5f9; border-radius:10px; padding:.6rem 1rem; text-align:center; }
+  .stat-pill .val { font-weight:700; font-size:1.2rem; }
+  .stat-pill .lbl { font-size:.78rem; color:var(--muted); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container profile-wrapper">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="profile-banner"></div>
+      <div class="profile-info-card">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-2">
+          <div class="profile-avatar">{{ user.username[0].upper() }}</div>
+          {% if user.id == current_user.id and current_user.is_admin %}
+          <a href="{{ url_for('admin') }}" class="btn btn-primary btn-sm px-3">
+            <i class="bi bi-speedometer me-1"></i>Admin Panel
+          </a>
+          {% endif %}
+        </div>
+        <div class="mt-2">
+          <h4 style="font-family:'Space Grotesk',sans-serif;font-weight:700;margin-bottom:.2rem;">
+            {{ user.username }}
+            {% if user.is_admin %}
+            <span style="background:#dbeafe;color:#1e40af;border-radius:999px;padding:2px 10px;font-size:.7rem;font-weight:600;vertical-align:middle;">Admin</span>
+            {% endif %}
+          </h4>
+          <div style="color:var(--muted);font-size:.88rem;">
+            <i class="bi bi-envelope me-1"></i>{{ user.email }} &nbsp;·&nbsp;
+            <i class="bi bi-calendar me-1"></i>Joined {{ user.created_at.strftime('%B %Y') }}
+          </div>
+        </div>
+        <div class="row g-2 mt-3">
+          <div class="col-3"><div class="stat-pill"><div class="val">{{ total_posts }}</div><div class="lbl">Posts</div></div></div>
+          <div class="col-3"><div class="stat-pill"><div class="val" style="color:#10b981;">{{ vaccinated_posts }}</div><div class="lbl">Vaccinated</div></div></div>
+          <div class="col-3"><div class="stat-pill"><div class="val" style="color:#ef4444;">{{ tampered_posts }}</div><div class="lbl">Attacked</div></div></div>
+          <div class="col-3"><div class="stat-pill"><div class="val" style="color:#2563eb;">{{ avg_psnr }}</div><div class="lbl">Avg PSNR</div></div></div>
+        </div>
+      </div>
+      {% if posts %}
+      <h6 style="font-family:'Space Grotesk',sans-serif;font-weight:700;margin-bottom:.75rem;">📸 Posts</h6>
+      <div class="post-grid">
+        {% for post in posts %}
+          {% set img = post.vaccinated_image or post.original_image %}
+          {% if img %}
+          <div style="position:relative;">
+            <img src="{{ url_for('static', filename='uploads/' + img) }}" class="grid-img"
+                 onerror="this.src='https://via.placeholder.com/300?text=No+Image'" alt="post"/>
+            {% if post.is_tampered %}
+            <span style="position:absolute;top:6px;right:6px;background:#ef4444;color:#fff;border-radius:6px;font-size:.7rem;padding:2px 6px;font-weight:600;">Tampered</span>
+            {% elif post.is_vaccinated %}
+            <span style="position:absolute;top:6px;right:6px;background:#10b981;color:#fff;border-radius:6px;font-size:.7rem;padding:2px 6px;font-weight:600;">✓</span>
+            {% endif %}
+          </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+      {% else %}
+      <div style="text-align:center;padding:3rem;background:#fff;border-radius:16px;border:2px dashed var(--border);">
+        <i class="bi bi-images" style="font-size:3rem;color:var(--border);"></i>
+        <p style="color:var(--muted);margin-top:1rem;">No posts yet.</p>
+        {% if user.id == current_user.id %}
+        <a href="{{ url_for('upload') }}" class="btn btn-primary btn-sm mt-1">Upload First Image</a>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

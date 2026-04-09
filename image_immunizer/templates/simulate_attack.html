@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Simulate Attack — Image Immunizer{% endblock %}
+
+{% block content %}
+<div style="padding-top:90px;padding-bottom:60px;min-height:100vh;background:#f0f4ff;">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-7">
+
+        <div style="background:#fff;border-radius:20px;overflow:hidden;
+                    border:1px solid #fecaca;box-shadow:0 8px 40px rgba(239,68,68,.12);">
+
+          <div style="background:linear-gradient(135deg,#ef4444,#f97316);
+                      padding:1.75rem 2rem;color:#fff;">
+            <h4 style="margin:0;font-weight:700;">
+              <i class="bi bi-exclamation-triangle me-2"></i>Simulate Attack (User 2)
+            </h4>
+            <p style="margin:.35rem 0 0;opacity:.85;font-size:.9rem;">
+              Upload a tampered version of this image to test detection
+            </p>
+          </div>
+
+          <div style="padding:1.5rem;">
+
+            <div style="margin-bottom:1.25rem;">
+              <div style="font-weight:600;font-size:.9rem;color:#64748b;
+                          text-transform:uppercase;letter-spacing:.05em;margin-bottom:.6rem;">
+                Original Vaccinated Image
+              </div>
+              <img src="{{ url_for('static', filename='uploads/' + post.vaccinated_image) }}"
+                   style="width:100%;max-height:220px;object-fit:cover;
+                          border-radius:12px;border:1px solid #e2e8f0;"
+                   onerror="this.src='https://via.placeholder.com/600x200?text=Image'"/>
+            </div>
+
+            <div style="background:#fff5f5;border:1px solid #fecaca;
+                        border-radius:10px;padding:1rem;margin-bottom:1.25rem;">
+              <div style="font-weight:600;color:#991b1b;margin-bottom:.5rem;">
+                <i class="bi bi-lightbulb me-1"></i> How to simulate an attack:
+              </div>
+              <div style="font-size:.88rem;color:#7f1d1d;line-height:1.8;">
+                1. Right-click the image above → Save Image<br>
+                2. Open it in <strong>Paint / Photoshop</strong><br>
+                3. Draw something, paste another image, or remove a part<br>
+                4. Save it and upload below
+              </div>
+            </div>
+
+            <div style="background:#fff5f5;border:1px solid #fecaca;border-radius:10px;
+                        padding:.85rem 1rem;margin-bottom:1.25rem;">
+              <div style="font-weight:600;color:#991b1b;margin-bottom:.4rem;">
+                Supported Attack Types:
+              </div>
+              <div style="font-size:.88rem;color:#7f1d1d;display:flex;gap:1rem;flex-wrap:wrap;">
+                <span>🖼️ <strong>In-painting</strong></span>
+                <span>📋 <strong>Copy-Move</strong></span>
+                <span>✂️ <strong>Splicing</strong></span>
+              </div>
+            </div>
+
+            <form method="POST"
+                  action="/simulate_attack/{{ post.id }}"
+                  enctype="multipart/form-data">
+              <div class="mb-3">
+                <label style="font-weight:600;font-size:.95rem;
+                               display:block;margin-bottom:.5rem;">
+                  Upload Your Tampered Image
+                </label>
+                <input type="file"
+                       name="image"
+                       class="form-control"
+                       accept="image/*"
+                       required/>
+              </div>
+
+              <button type="submit"
+                      style="background:linear-gradient(135deg,#ef4444,#f97316);
+                             color:#fff;border:none;border-radius:10px;
+                             padding:.65rem 1.5rem;font-weight:600;
+                             width:100%;font-size:.95rem;cursor:pointer;">
+                <i class="bi bi-bug me-2"></i>Run Attack Detection & Recovery
+              </button>
+            </form>
+
+          </div>
+        </div>
+
+        <div style="text-align:center;margin-top:1rem;">
+          <a href="{{ url_for('feed') }}" style="color:#64748b;font-size:.9rem;">
+            <i class="bi bi-arrow-left me-1"></i>Back to Feed
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

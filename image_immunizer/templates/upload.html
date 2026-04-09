@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Upload Image — Image Immunizer{% endblock %}
+
+{% block content %}
+<div style="padding-top:90px;padding-bottom:60px;min-height:100vh;background:#f0f4ff;">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-6">
+
+        <div style="background:#fff;border-radius:20px;overflow:hidden;
+                    border:1px solid #e2e8f0;box-shadow:0 8px 40px rgba(37,99,235,.1);">
+
+          <!-- Header -->
+          <div style="background:linear-gradient(135deg,#2563eb,#06b6d4);
+                      padding:1.75rem 2rem;color:#fff;">
+            <h4 style="margin:0;font-weight:700;">
+              <i class="bi bi-shield-plus me-2"></i>Upload & Vaccinate Image
+            </h4>
+            <p style="margin:.35rem 0 0;opacity:.85;font-size:.9rem;">
+              Your image will be automatically protected before posting
+            </p>
+          </div>
+
+          <!-- Form -->
+          <div style="padding:2rem;">
+            <form method="POST" action="/upload" enctype="multipart/form-data">
+
+              <!-- File input -->
+              <div class="mb-3">
+                <label style="font-weight:600;font-size:.95rem;
+                               display:block;margin-bottom:.5rem;">
+                  <i class="bi bi-image me-1"></i> Choose Image File
+                </label>
+
+                <div style="border:2.5px dashed #93c5fd;border-radius:16px;
+                            padding:2rem;text-align:center;background:#eff6ff;">
+                  <i class="bi bi-cloud-upload"
+                     style="font-size:3rem;color:#2563eb;
+                            opacity:.7;display:block;margin-bottom:.75rem;"></i>
+                  <div style="font-size:.95rem;font-weight:600;
+                               color:#1e40af;margin-bottom:1rem;">
+                    Select your image below
+                  </div>
+                  <input type="file"
+                         name="image"
+                         class="form-control"
+                         accept="image/*"
+                         required
+                         onchange="
+                           if(this.files[0]){
+                             document.getElementById('fname').textContent = '✅ ' + this.files[0].name;
+                             document.getElementById('fbox').style.background='#d1fae5';
+                             document.getElementById('fbox').style.borderColor='#10b981';
+                           }
+                         "
+                         id="fbox"
+                         style="margin-top:.5rem;"/>
+                  <div id="fname"
+                       style="margin-top:.6rem;font-size:.85rem;
+                              color:#64748b;font-weight:500;">
+                    No file chosen
+                  </div>
+                </div>
+
+                <div style="font-size:.82rem;color:#64748b;margin-top:.4rem;">
+                  Supported: JPG, PNG, GIF, WEBP · Max 10MB
+                </div>
+              </div>
+
+              <!-- Caption -->
+              <div class="mb-3">
+                <label style="font-weight:600;font-size:.95rem;
+                               display:block;margin-bottom:.5rem;">
+                  Caption
+                  <span style="color:#64748b;font-weight:400;">(optional)</span>
+                </label>
+                <textarea name="caption"
+                          class="form-control"
+                          rows="2"
+                          placeholder="Write something about your image..."
+                          maxlength="300"></textarea>
+              </div>
+
+              <!-- Vaccine notice -->
+              <div style="background:#d1fae5;border:1px solid #a7f3d0;
+                          border-radius:10px;padding:.85rem 1.1rem;
+                          display:flex;align-items:center;gap:.75rem;
+                          margin-bottom:1.5rem;">
+                <i class="bi bi-shield-check"
+                   style="font-size:1.4rem;color:#065f46;flex-shrink:0;"></i>
+                <div>
+                  <strong style="color:#065f46;">Auto-Vaccination Enabled</strong><br>
+                  <span style="font-size:.82rem;color:#047857;">
+                    An invisible vaccine signature will be embedded into your image.
+                    The image will look identical to the original.
+                  </span>
+                </div>
+              </div>
+
+              <!-- Submit button -->
+             
+<button type="submit" class="btn btn-primary w-100 py-2">
+  <i class="bi bi-upload me-2"></i>Upload & Vaccinate
+</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Info box below card -->
+        <div style="background:#fff;border-radius:16px;border:1px solid #e2e8f0;
+                    padding:1.25rem;margin-top:1rem;">
+          <div style="font-weight:700;font-size:.85rem;color:#64748b;
+                      text-transform:uppercase;letter-spacing:.05em;margin-bottom:.75rem;">
+            <i class="bi bi-info-circle me-1"></i> What happens when you upload?
+          </div>
+          <div style="font-size:.88rem;color:#334155;line-height:2;">
+            <div>1️⃣ &nbsp; Image saved to server</div>
+            <div>2️⃣ &nbsp; Cyber Vaccinator adds invisible signature</div>
+            <div>3️⃣ &nbsp; Edge map generated for tamper detection</div>
+            <div>4️⃣ &nbsp; PSNR quality check performed</div>
+            <div>5️⃣ &nbsp; Vaccinated image posted to feed ✅</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

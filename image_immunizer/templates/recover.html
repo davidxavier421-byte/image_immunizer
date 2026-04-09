@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block title %}Recovery Result — Image Immunizer{% endblock %}
+
+{% block extra_css %}
+<style>
+  .recover-wrapper { padding-top: calc(var(--navbar-h) + 28px); padding-bottom: 60px; }
+  .img-card {
+    background: #fff; border-radius: 16px;
+    border: 1px solid var(--border); overflow: hidden;
+    height: 100%; box-shadow: 0 2px 12px rgba(0,0,0,.06);
+  }
+  .img-card-header {
+    padding: .75rem 1rem; font-weight: 700;
+    font-size: .85rem; display: flex;
+    align-items: center; gap: .5rem;
+  }
+  .img-card img { width:100%; height:200px; object-fit:cover; display:block; }
+  .img-card-footer {
+    padding: .6rem 1rem; font-size: .8rem;
+    color: var(--muted); border-top: 1px solid var(--border);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container recover-wrapper">
+
+  <div class="text-center mb-4">
+    <h3 style="font-family:'Space Grotesk',sans-serif;font-weight:700;">
+      🔬 Tamper Detection & Recovery Report
+    </h3>
+    <p style="color:var(--muted);">
+      Post by <strong>{{ post.author.username }}</strong>
+    </p>
+  </div>
+
+  {% if post.is_tampered %}
+  <div style="background:linear-gradient(135deg,#fee2e2,#fef3c7);
+              border:1px solid #fca5a5;border-radius:16px;
+              padding:1.25rem 1.5rem;margin-bottom:2rem;
+              display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+    <span style="font-size:2rem;">⚠️</span>
+    <div class="flex-grow-1">
+      <div style="font-weight:700;font-size:1.05rem;color:#991b1b;">
+        Tampering Detected & Auto-Recovered!
+      </div>
+      <div style="font-size:.88rem;color:#7f1d1d;margin-top:.25rem;">
+        Attack Type: <strong>{{ post.attack_type|title }}</strong> ·
+        Tampered Area: <strong>{{ post.tamper_percent }}%</strong> ·
+        Recovery Quality: <strong>{{ post.recovery_quality }} dB</strong>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div style="background:#d1fae5;border:1px solid #a7f3d0;border-radius:16px;
+              padding:1.25rem 1.5rem;margin-bottom:2rem;
+              display:flex;align-items:center;gap:1rem;">
+    <span style="font-size:2rem;">✅</span>
+    <div>
+      <div style="font-weight:700;color:#065f46;">No Tampering Found</div>
+      <div style="font-size:.88rem;color:#047857;">Image matches vaccinated version.</div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="row g-3 mb-4">
+
+    <div class="col-md-6 col-lg-3">
+      <div class="img-card">
+        <div class="img-card-header" style="background:#eff6ff;color:#1e40af;">
+          <i class="bi bi-shield-check"></i> Vaccinated
+        </div>
+        <img src="{{ url_for('static', filename='uploads/' + post.vaccinated_image) }}"
+             onerror="this.src='https://via.placeholder.com/300x200?text=No+Image'"/>
+        <div class="img-card-footer">
+          Original protected image<br>
+          {% if post.psnr_value %}
+            PSNR: <strong>{{ "%.1f"|format(post.psnr_value) }} dB</strong>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+      <div class="img-card">
+        <div class="img-card-header" style="background:#fff5f5;color:#991b1b;">
+          <i class="bi bi-bug"></i> Attacked
+        </div>
+        {% if post.shared_image %}
+        <img src="{{ url_for('static', filename='uploads/' + post.shared_image) }}"
+             onerror="this.src='https://via.placeholder.com/300x200?text=No+Image'"/>
+        {% else %}
+        <div style="height:200px;background:#f8fafc;display:flex;
+                    align-items:center;justify-content:center;color:var(--muted);">
+          No attacked image
+        </div>
+        {% endif %}
+        <div class="img-card-footer">
+          Tampered by attacker<br>
+          <strong style="color:#ef4444;">{{ post.tamper_percent }}% modified</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+      <div class="img-card">
+        <div class="img-card-header" style="background:#fef3c7;color:#92400e;">
+          <i class="bi bi-grid-3x3"></i> Tamper Mask
+        </div>
+        {% if post.tamper_mask %}
+        <img src="{{ url_for('static', filename='uploads/' + post.tamper_mask) }}"
+             onerror="this.src='https://via.placeholder.com/300x200?text=No+Mask'"/>
+        {% else %}
+        <div style="height:200px;background:#f8fafc;display:flex;
+                    align-items:center;justify-content:center;color:var(--muted);">
+          No mask
+        </div>
+        {% endif %}
+        <div class="img-card-footer">
+          White = tampered pixels<br>
+          <strong>{{ post.attack_type|title }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+      <div class="img-card">
+        <div class="img-card-header" style="background:#d1fae5;color:#065f46;">
+          <i class="bi bi-arrow-counterclockwise"></i> Recovered
+        </div>
+        {% if post.recovered_image %}
+        <img src="{{ url_for('static', filename='uploads/' + post.recovered_image) }}"
+             onerror="this.src='https://via.placeholder.com/300x200?text=No+Image'"/>
+        {% else %}
+        <div style="height:200px;background:#f8fafc;display:flex;
+                    align-items:center;justify-content:center;color:var(--muted);">
+          Recovery pending
+        </div>
+        {% endif %}
+        <div class="img-card-footer">
+          Auto-recovered image<br>
+          {% if post.recovery_quality %}
+            Quality: <strong style="color:#10b981;">
+              {{ "%.1f"|format(post.recovery_quality) }} dB
+            </strong>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if post.highlighted_image %}
+  <div style="background:#fff;border-radius:16px;border:1px solid var(--border);
+              overflow:hidden;margin-bottom:2rem;">
+    <div style="padding:.85rem 1.25rem;font-weight:700;background:#fff5f5;
+                border-bottom:1px solid #fecaca;color:#991b1b;">
+      <i class="bi bi-zoom-in me-2"></i>Highlighted Tampered Regions
+      (Green = Tampered · Red Box = Main Region)
+    </div>
+    <img src="{{ url_for('static', filename='uploads/' + post.highlighted_image) }}"
+         style="width:100%;max-height:400px;object-fit:contain;
+                display:block;background:#f8fafc;"
+         onerror="this.src='https://via.placeholder.com/800x400?text=No+Image'"/>
+  </div>
+  {% endif %}
+
+  <div style="background:#fff;border-radius:16px;border:1px solid var(--border);
+              padding:1.5rem;margin-bottom:1.5rem;">
+    <div style="font-weight:700;font-family:'Space Grotesk',sans-serif;margin-bottom:1rem;">
+      <i class="bi bi-diagram-3 me-2"></i>INN Processing Pipeline
+    </div>
+    <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-size:.85rem;">
+      <span style="background:#dbeafe;color:#1e40af;border-radius:8px;padding:.4rem .8rem;font-weight:600;">
+        📸 Original
+      </span>
+      <span>→</span>
+      <span style="background:#d1fae5;color:#065f46;border-radius:8px;padding:.4rem .8rem;font-weight:600;">
+        💉 Vaccinator
+      </span>
+      <span>→</span>
+      <span style="background:#fef3c7;color:#92400e;border-radius:8px;padding:.4rem .8rem;font-weight:600;">
+        🔍 Forward Pass
+      </span>
+      <span>→</span>
+      <span style="background:#fee2e2;color:#991b1b;border-radius:8px;padding:.4rem .8rem;font-weight:600;">
+        🎭 Tamper Mask
+      </span>
+      <span>→</span>
+      <span style="background:#f3e8ff;color:#6b21a8;border-radius:8px;padding:.4rem .8rem;font-weight:600;">
+        ♻️ RLE Recovery
+      </span>
+      <span>→</span>
+      <span style="background:#d1fae5;color:#065f46;border-radius:8px;padding:.4rem .8rem;font-weight:600;">
+        ✅ Recovered
+      </span>
+    </div>
+  </div>
+
+  <div class="d-flex gap-3 justify-content-center flex-wrap">
+    <a href="{{ url_for('feed') }}" class="btn btn-primary px-4">
+      <i class="bi bi-house me-2"></i>Back to Feed
+    </a>
+    <a href="{{ url_for('simulate_attack', post_id=post.id) }}"
+       class="btn btn-outline-danger px-4">
+      <i class="bi bi-arrow-repeat me-2"></i>Try Another Attack
+    </a>
+  </div>
+
+</div>
+{% endblock %}

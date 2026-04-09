@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Login — Image Immunizer{% endblock %}
+
+{% block extra_css %}
+<style>
+  .auth-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 100%);
+    padding: 80px 16px 40px;
+  }
+  .auth-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 2.5rem;
+    box-shadow: 0 8px 40px rgba(37,99,235,.12);
+    width: 100%;
+    max-width: 420px;
+    margin: auto;
+    border: 1px solid var(--border);
+  }
+  .auth-logo {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 1.5rem;
+    margin: 0 auto 1rem;
+  }
+  .input-group-text {
+    background: #f8fafc;
+    border: 1.5px solid var(--border);
+    color: var(--muted);
+    border-radius: 10px 0 0 10px !important;
+  }
+  .input-group .form-control {
+    border-radius: 0 10px 10px 0 !important;
+  }
+  .input-group:focus-within .input-group-text {
+    border-color: var(--primary);
+  }
+  .divider {
+    display: flex; align-items: center; gap: 1rem;
+    color: var(--muted); font-size: .85rem; margin: 1.2rem 0;
+  }
+  .divider::before,.divider::after {
+    content:''; flex:1; height:1px; background: var(--border);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+
+    <!-- Logo -->
+    <div class="text-center mb-4">
+      <div class="auth-logo"><i class="bi bi-shield-lock"></i></div>
+      <h2 style="font-size:1.6rem;font-weight:700;margin-bottom:.25rem;">Welcome Back</h2>
+      <p style="color:var(--muted);font-size:.9rem;">Sign in to your Image Immunizer account</p>
+    </div>
+
+    <!-- Form -->
+    <form method="POST" action="{{ url_for('login') }}" novalidate>
+
+      <!-- Email -->
+      <div class="mb-3">
+        <label class="form-label">Email Address</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+          <input type="email" name="email" class="form-control"
+                 placeholder="you@example.com"
+                 value="{{ request.form.get('email', '') }}"
+                 autofocus required/>
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="mb-2">
+        <label class="form-label">Password</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-lock"></i></span>
+          <input type="password" name="password" id="loginPwd"
+                 class="form-control" placeholder="Your password" required/>
+          <button class="btn btn-outline-secondary" type="button"
+                  onclick="togglePwd()" tabindex="-1"
+                  style="border-radius:0 10px 10px 0;border:1.5px solid var(--border);border-left:none;">
+            <i class="bi bi-eye" id="eyeIcon"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Remember me -->
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="remember" id="remember"/>
+          <label class="form-check-label" for="remember" style="font-size:.88rem;">
+            Remember me
+          </label>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100 py-2">
+        <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+      </button>
+    </form>
+
+    <div class="divider">or</div>
+
+    <p class="text-center mb-0" style="font-size:.9rem;">
+      Don't have an account?
+      <a href="{{ url_for('signup') }}" style="color:var(--primary);font-weight:600;">
+        Sign Up
+      </a>
+    </p>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePwd() {
+  const inp  = document.getElementById('loginPwd');
+  const icon = document.getElementById('eyeIcon');
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    icon.className = 'bi bi-eye-slash';
+  } else {
+    inp.type = 'password';
+    icon.className = 'bi bi-eye';
+  }
+}
+</script>
+{% endblock %}

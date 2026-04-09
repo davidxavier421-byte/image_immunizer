@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Notifications — Image Immunizer{% endblock %}
+{% block extra_css %}
+<style>
+  .notif-wrapper { padding-top: calc(var(--navbar-h) + 28px); padding-bottom: 60px; }
+  .notif-item {
+    background:#fff; border:1px solid var(--border);
+    border-radius:14px; padding:1rem 1.25rem;
+    margin-bottom:.75rem; display:flex;
+    align-items:flex-start; gap:.9rem;
+  }
+  .notif-item.unread { border-left:3px solid #ef4444; background:#fff5f5; }
+  .notif-item.read   { border-left:3px solid #e2e8f0; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container notif-wrapper">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 style="font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0;">
+          <i class="bi bi-bell me-2"></i>Notifications
+        </h4>
+        {% if notifications %}
+        <span style="background:#fee2e2;color:#991b1b;border-radius:999px;
+                     padding:4px 14px;font-size:.82rem;font-weight:600;">
+          {{ notifications|length }} Alert{{ 's' if notifications|length > 1 }}
+        </span>
+        {% endif %}
+      </div>
+
+      {% if notifications %}
+      <div style="background:linear-gradient(135deg,#fee2e2,#fef3c7);
+                  border:1px solid #fca5a5;border-radius:16px;
+                  padding:1.25rem 1.5rem;margin-bottom:1.5rem;
+                  display:flex;align-items:center;gap:1rem;">
+        <span style="font-size:2rem;">🚨</span>
+        <div>
+          <div style="font-weight:700;color:#991b1b;font-size:1rem;">
+            Tamper Alert{{ 's' if notifications|length > 1 }}!
+          </div>
+          <div style="font-size:.88rem;color:#7f1d1d;margin-top:.2rem;">
+            Someone attempted to tamper with your images.
+            The system has automatically detected and recovered them.
+          </div>
+        </div>
+      </div>
+
+      {% for notif in notifications %}
+      <div class="notif-item {% if not notif.is_read %}unread{% else %}read{% endif %}">
+        <div style="width:40px;height:40px;border-radius:50%;background:#fee2e2;
+                    display:flex;align-items:center;justify-content:center;
+                    font-size:1.1rem;flex-shrink:0;">⚠️</div>
+        <div class="flex-grow-1">
+          <div style="font-size:.92rem;line-height:1.6;">
+            <strong style="color:#991b1b;">🚨 Tamper Attack Detected!</strong><br>
+            <div style="background:#fff5f5;border-radius:8px;padding:.6rem .9rem;
+                        margin-top:.4rem;border:1px solid #fecaca;font-size:.85rem;">
+              {{ notif.message }}
+            </div>
+            <div style="margin-top:.5rem;font-size:.83rem;color:#065f46;
+                        background:#d1fae5;border-radius:8px;
+                        padding:.4rem .8rem;display:inline-block;">
+              ✅ Image has been automatically recovered by INN Backward Pass + RLE
+            </div>
+          </div>
+          <div style="font-size:.78rem;color:var(--muted);margin-top:.4rem;">
+            <i class="bi bi-clock me-1"></i>
+            {{ notif.timestamp.strftime('%d %b %Y · %I:%M %p') }}
+            {% if not notif.is_read %}
+              &nbsp;·&nbsp;
+              <span style="color:#ef4444;font-weight:600;">New</span>
+            {% endif %}
+          </div>
+        </div>
+        {% if not notif.is_read %}
+        <div style="width:9px;height:9px;background:#ef4444;
+                    border-radius:50%;margin-top:5px;flex-shrink:0;"></div>
+        {% endif %}
+      </div>
+      {% endfor %}
+
+      {% else %}
+      <div style="text-align:center;padding:4rem;background:#fff;
+                  border-radius:18px;border:2px dashed var(--border);">
+        <i class="bi bi-shield-check" style="font-size:3.5rem;color:#10b981;"></i>
+        <h5 style="font-family:'Space Grotesk',sans-serif;font-weight:700;
+                   margin:1rem 0 .5rem;">All Clear! 🎉</h5>
+        <p style="color:var(--muted);font-size:.9rem;max-width:300px;margin:auto;">
+          No tamper alerts. Your images are safe!
+        </p>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+{% endblock %}

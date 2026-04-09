@@ -1,0 +1,358 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel — Image Immunizer{% endblock %}
+
+{% block extra_css %}
+<style>
+  .admin-wrapper { padding-top: calc(var(--navbar-h) + 28px); padding-bottom: 60px; }
+  .stat-card {
+    background: #fff; border-radius: 16px;
+    border: 1px solid var(--border);
+    padding: 1.25rem 1.5rem;
+    display: flex; align-items: center; gap: 1rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,.05);
+  }
+  .stat-icon {
+    width: 52px; height: 52px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; flex-shrink: 0;
+  }
+  .stat-value { font-size: 1.8rem; font-weight: 700; line-height: 1; }
+  .stat-label { font-size: .82rem; color: var(--muted); margin-top: .2rem; }
+  .section-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700; font-size: 1.1rem;
+    margin-bottom: 1rem;
+    padding-bottom: .5rem;
+    border-bottom: 2px solid var(--border);
+  }
+  .admin-table { font-size: .88rem; }
+  .admin-table th {
+    background: #f8fafc; font-weight: 600;
+    color: var(--muted); text-transform: uppercase;
+    font-size: .75rem; letter-spacing: .05em;
+  }
+  .admin-table td, .admin-table th { padding: .75rem 1rem; vertical-align: middle; }
+  .chart-bar-wrap { display: flex; align-items: center; gap: .75rem; margin-bottom: .6rem; }
+  .chart-bar-bg { flex: 1; background: #f1f5f9; border-radius: 999px; height: 10px; overflow: hidden; }
+  .chart-bar-fill { height: 100%; border-radius: 999px; transition: width 1s; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container admin-wrapper">
+
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <h3 style="font-family:'Space Grotesk',sans-serif;font-weight:700;margin:0;">
+        🛡️ Admin Panel
+      </h3>
+      <p style="color:var(--muted);font-size:.9rem;margin:0;">
+        Image Immunizer System Dashboard
+      </p>
+    </div>
+    <a href="{{ url_for('feed') }}" class="btn btn-outline-primary btn-sm px-3">
+      <i class="bi bi-arrow-left me-1"></i>Back to Feed
+    </a>
+  </div>
+
+  <!-- Stats cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-2">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#dbeafe;">👥</div>
+        <div>
+          <div class="stat-value" style="color:#2563eb;">{{ total_users }}</div>
+          <div class="stat-label">Users</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-2">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#e0f2fe;">📸</div>
+        <div>
+          <div class="stat-value" style="color:#0284c7;">{{ total_posts }}</div>
+          <div class="stat-label">Total Posts</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-2">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#d1fae5;">💉</div>
+        <div>
+          <div class="stat-value" style="color:#10b981;">{{ vaccinated }}</div>
+          <div class="stat-label">Vaccinated</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-2">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#fee2e2;">⚠️</div>
+        <div>
+          <div class="stat-value" style="color:#ef4444;">{{ tampered }}</div>
+          <div class="stat-label">Tampered</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-2">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#f3e8ff;">♻️</div>
+        <div>
+          <div class="stat-value" style="color:#7c3aed;">{{ recovered }}</div>
+          <div class="stat-label">Recovered</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-2">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#fef3c7;">🎯</div>
+        <div>
+          <div class="stat-value" style="color:#d97706;">
+            {% if total_posts > 0 %}
+              {{ ((tampered / total_posts) * 100)|round(1) }}%
+            {% else %}0%{% endif %}
+          </div>
+          <div class="stat-label">Attack Rate</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+
+    <!-- Attack types chart -->
+    <div class="col-lg-4">
+      <div style="background:#fff;border-radius:16px;border:1px solid var(--border);padding:1.25rem;">
+        <div class="section-title">⚔️ Attack Types</div>
+        {% if attack_types %}
+          {% set total_attacks = attack_types.values()|sum %}
+          {% for atype, count in attack_types.items() %}
+          <div class="chart-bar-wrap">
+            <div style="width:90px;font-size:.82rem;font-weight:600;text-transform:capitalize;">
+              {{ atype }}
+            </div>
+            <div class="chart-bar-bg">
+              <div class="chart-bar-fill"
+                   style="width:{{ ((count/total_attacks)*100)|int }}%;
+                          background:{% if loop.index==1 %}#ef4444
+                          {% elif loop.index==2 %}#f59e0b
+                          {% else %}#8b5cf6{% endif %};">
+              </div>
+            </div>
+            <div style="font-size:.82rem;font-weight:700;width:20px;">{{ count }}</div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div style="text-align:center;padding:2rem;color:var(--muted);font-size:.9rem;">
+            No attacks recorded yet
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- PSNR Chart -->
+    <div class="col-lg-8">
+      <div style="background:#fff;border-radius:16px;border:1px solid var(--border);padding:1.25rem;">
+        <div class="section-title">📊 PSNR Values per Post</div>
+        {% if psnr_data %}
+        <div style="position:relative;height:180px;">
+          <canvas id="psnrChart"></canvas>
+        </div>
+        {% else %}
+          <div style="text-align:center;padding:2rem;color:var(--muted);font-size:.9rem;">
+            No PSNR data yet — upload some images first!
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Users table -->
+  <div style="background:#fff;border-radius:16px;border:1px solid var(--border);
+              overflow:hidden;margin-bottom:1.5rem;">
+    <div style="padding:1rem 1.25rem;border-bottom:1px solid var(--border);">
+      <div class="section-title" style="margin:0;border:none;padding:0;">
+        👥 All Users
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table admin-table mb-0">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Posts</th>
+            <th>Joined</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for user in users %}
+          <tr>
+            <td style="color:var(--muted);">{{ user.id }}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:.6rem;">
+                <div style="width:30px;height:30px;border-radius:50%;
+                            background:linear-gradient(135deg,var(--primary),var(--accent));
+                            display:flex;align-items:center;justify-content:center;
+                            color:#fff;font-weight:700;font-size:.8rem;flex-shrink:0;">
+                  {{ user.username[0].upper() }}
+                </div>
+                <strong>{{ user.username }}</strong>
+              </div>
+            </td>
+            <td style="color:var(--muted);">{{ user.email }}</td>
+            <td>
+              {% if user.is_admin %}
+                <span style="background:#dbeafe;color:#1e40af;border-radius:999px;
+                             padding:2px 10px;font-size:.75rem;font-weight:600;">
+                  Admin
+                </span>
+              {% else %}
+                <span style="background:#f1f5f9;color:#64748b;border-radius:999px;
+                             padding:2px 10px;font-size:.75rem;font-weight:600;">
+                  User
+                </span>
+              {% endif %}
+            </td>
+            <td><strong>{{ user.posts|length }}</strong></td>
+            <td style="color:var(--muted);">{{ user.created_at.strftime('%d %b %Y') }}</td>
+            <td>
+              {% if not user.is_admin %}
+              <form method="POST" action="/admin/delete_user/{{ user.id }}"
+                    style="margin:0;"
+                    onsubmit="return confirm('Delete user {{ user.username }}?');">
+                <button type="submit" class="btn btn-sm btn-outline-danger"
+                        style="padding:2px 10px;font-size:.78rem;">
+                  Delete
+                </button>
+              </form>
+              {% else %}
+                <span style="font-size:.78rem;color:var(--muted);">—</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Posts table -->
+  <div style="background:#fff;border-radius:16px;border:1px solid var(--border);overflow:hidden;">
+    <div style="padding:1rem 1.25rem;border-bottom:1px solid var(--border);">
+      <div class="section-title" style="margin:0;border:none;padding:0;">
+        📸 All Posts
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table admin-table mb-0">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Image</th>
+            <th>Posted By</th>
+            <th>Status</th>
+            <th>Attack Type</th>
+            <th>Tampered %</th>
+            <th>PSNR</th>
+            <th>Recovery</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for post in posts %}
+          <tr>
+            <td style="color:var(--muted);">{{ post.id }}</td>
+            <td>
+              {% if post.vaccinated_image %}
+              <img src="{{ url_for('static', filename='uploads/'+post.vaccinated_image) }}"
+                   style="width:48px;height:48px;object-fit:cover;border-radius:8px;
+                          border:1px solid var(--border);"
+                   onerror="this.style.display='none'"/>
+              {% endif %}
+            </td>
+            <td><strong>{{ post.author.username }}</strong></td>
+            <td>
+              {% if post.is_tampered %}
+                <span class="badge-tampered">Tampered</span>
+              {% elif post.is_vaccinated %}
+                <span class="badge-vaccinated">Vaccinated</span>
+              {% else %}
+                <span class="badge-safe">Unvaccinated</span>
+              {% endif %}
+            </td>
+            <td style="text-transform:capitalize;">
+              {{ post.attack_type or '—' }}
+            </td>
+            <td>
+              {% if post.tamper_percent %}
+                <strong style="color:#ef4444;">{{ post.tamper_percent }}%</strong>
+              {% else %}—{% endif %}
+            </td>
+            <td>
+              {% if post.psnr_value %}
+                <strong>{{ "%.1f"|format(post.psnr_value) }} dB</strong>
+              {% else %}—{% endif %}
+            </td>
+            <td>
+              {% if post.recovery_quality %}
+                <strong style="color:#10b981;">
+                  {{ "%.1f"|format(post.recovery_quality) }} dB
+                </strong>
+              {% else %}—{% endif %}
+            </td>
+            <td style="color:var(--muted);font-size:.8rem;">
+              {{ post.timestamp.strftime('%d %b %Y') }}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+{% if psnr_data %}
+const ctx = document.getElementById('psnrChart').getContext('2d');
+new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: [{% for d in psnr_data %}'Post #{{ d.id }} ({{ d.user }})'{% if not loop.last %},{% endif %}{% endfor %}],
+    datasets: [{
+      label: 'PSNR (dB)',
+      data: [{% for d in psnr_data %}{{ d.psnr }}{% if not loop.last %},{% endif %}{% endfor %}],
+      backgroundColor: [{% for d in psnr_data %}'{% if d.psnr > 35 %}rgba(16,185,129,.7){% else %}rgba(245,158,11,.7){% endif %}'{% if not loop.last %},{% endif %}{% endfor %}],
+      borderColor: [{% for d in psnr_data %}'{% if d.psnr > 35 %}#10b981{% else %}#f59e0b{% endif %}'{% if not loop.last %},{% endif %}{% endfor %}],
+      borderWidth: 2,
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ctx.parsed.y + ' dB' } }
+    },
+    scales: {
+      y: {
+        beginAtZero: false, min: 20,
+        grid: { color: '#f1f5f9' },
+        ticks: { callback: v => v + ' dB' }
+      },
+      x: { grid: { display: false },
+           ticks: { font: { size: 10 } } }
+    }
+  }
+});
+{% endif %}
+</script>
+{% endblock %}
